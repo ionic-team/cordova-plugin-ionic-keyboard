@@ -16,6 +16,8 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.ViewTreeObserver.OnGlobalLayoutListener;
 import android.view.inputmethod.InputMethodManager;
+import android.view.Window;
+import android.view.WindowManager;
 
 // import additionally required classes for calculating screen height
 import android.view.Display;
@@ -137,10 +139,22 @@ public class CDVIonicKeyboard extends CordovaPlugin {
                             }
                         }
 
+                        private boolean isFullScreen() {
+                            int flg = cordova.getActivity().getWindow().getAttributes().flags;
+                            boolean flag = false;
+                            if ((flg & WindowManager.LayoutParams.FLAG_FULLSCREEN) == WindowManager.LayoutParams.FLAG_FULLSCREEN) {
+                                flag = true;
+                            }
+                            return flag;
+                        }
+
                         private int computeUsableHeight() {
                             Rect r = new Rect();
                             mChildOfContent.getWindowVisibleDisplayFrame(r);
-                            return (r.bottom);
+                            if (isFullScreen()) {
+                                return (r.bottom - r.top);
+                            }
+                            return r.bottom;
                         }
                     };
 
